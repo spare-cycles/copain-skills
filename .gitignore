@@ -1,7 +1,5 @@
 .DS_Store
 node_modules/
-copain/build/
-copain/dist/
 
 # The skills CLI writes these when the repo is used as a project scope.
 .agents/

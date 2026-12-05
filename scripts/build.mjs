@@ -1,14 +1,12 @@
-// Builds the Copain Minecraft skills into dist/<name>.skill:
-// - minecraft: minecraft/ as is (vanilla Minecraft);
-// - minecraft-create: minecraft-create/ plus the Ponder text and recipes of one Create
-//   release, rendered to Markdown.
+// Writes the generated files of catalog/minecraft-create: the Ponder text and recipes of one
+// Create release rendered to Markdown, the index that lists them, and Create's license. The
+// hand-written files (SKILL.md, references/versions.md) are left alone.
 //
 // Only MIT-licensed Create files are read (src/generated/**): Create's LICENSE.md reserves all
 // rights on src/main/resources/assets/, which holds the translations.
 //
-// Usage: node build.mjs   (Node 22+, `zip` on PATH)
-import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// Usage: node scripts/build.mjs   (Node 22+)
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,8 +20,14 @@ const RECIPES = `${GENERATED}data/create/recipe/`;
 /** Characters per reference file: Copain's tool returns at most 100 000 per read. */
 const CHUNK = 40_000;
 
-const here = dirname(fileURLToPath(import.meta.url));
-const out = join(here, "build", "minecraft-create");
+const out = join(
+	dirname(fileURLToPath(import.meta.url)),
+	"..",
+	"catalog",
+	"minecraft-create",
+);
+/** The files this script writes in references/; the others there are hand-written. */
+const GENERATED_FILE = /^(ponder|recettes)-.*\.md$|^index\.md$/;
 
 async function get(path) {
 	const response = await fetch(RAW + path);
@@ -387,14 +391,13 @@ if (unhandled.size > 0) {
 
 // ---------- write ----------
 
-rmSync(join(here, "build"), { recursive: true, force: true });
-mkdirSync(join(out, "references"), { recursive: true });
-cpSync(join(here, "minecraft-create", "references"), join(out, "references"), {
-	recursive: true,
-});
-cpSync(join(here, "minecraft"), join(here, "build", "minecraft"), {
-	recursive: true,
-});
+const references = join(out, "references");
+mkdirSync(references, { recursive: true });
+for (const name of readdirSync(references)) {
+	if (GENERATED_FILE.test(name)) {
+		rmSync(join(references, name));
+	}
+}
 
 const source = `Create ${CREATE_VERSION} pour Minecraft ${MC_VERSION}, fichiers générés du dépôt ${REPO} (tag ${TAG}), licence MIT. Voir LICENSE-create.txt.`;
 for (const file of recipeFiles) {
@@ -410,40 +413,44 @@ for (const file of ponderFiles) {
 	);
 }
 
-const table = (files) =>
+const list = (files) =>
 	files
 		.map(
 			(file) =>
 				`- \`${file.path}\` : ${file.from.toUpperCase()} à ${file.to.toUpperCase()}`,
 		)
 		.join("\n");
-const skill = readFileSync(join(here, "minecraft-create", "SKILL.md"), "utf8")
-	.replaceAll("{{CREATE_VERSION}}", CREATE_VERSION)
-	.replaceAll("{{MC_VERSION}}", MC_VERSION)
-	.replace("{{RECETTES}}", table(recipeFiles))
-	.replace(
-		"{{PONDER}}",
-		`Le texte du guide Ponder, scène par scène, rangé par l'initiale du nom anglais de la scène : ${ponderFiles.map((file) => `\`${file.path}\``).join(", ")}`,
-	);
-if (/\{\{/.test(skill)) {
-	throw new Error("Unfilled placeholder in SKILL.md");
-}
-writeFileSync(join(out, "SKILL.md"), skill);
+writeFileSync(
+	join(references, "index.md"),
+	[
+		"# Index des fichiers de Create",
+		"",
+		`Ces fichiers décrivent Create ${CREATE_VERSION} pour Minecraft ${MC_VERSION}.`,
+		"",
+		"## Guide Ponder",
+		"",
+		"Le texte du guide Ponder, scène par scène, rangé par l'initiale du nom anglais de la scène :",
+		"",
+		list(ponderFiles),
+		"",
+		"## Recettes",
+		"",
+		"Rangées par l'initiale du nom anglais de l'objet fabriqué :",
+		"",
+		list(recipeFiles),
+		"",
+	].join("\n"),
+);
 
 const license = await (await fetch(`${RAW}LICENSE.md`)).text();
 const mit = license.slice(license.indexOf("MIT License"));
+if (!mit.startsWith("MIT License")) {
+	throw new Error("Create's LICENSE.md no longer holds an MIT License section");
+}
 writeFileSync(
 	join(out, "LICENSE-create.txt"),
 	`Les fichiers references/recettes-* et references/ponder-* reprennent des données générées de Create (${REPO}, tag ${TAG}), sous la licence suivante.\n\n${mit}`,
 );
-
-rmSync(join(here, "dist"), { recursive: true, force: true });
-mkdirSync(join(here, "dist"));
-for (const name of ["minecraft", "minecraft-create"]) {
-	execFileSync("zip", ["-rqX", join(here, "dist", `${name}.skill`), name], {
-		cwd: join(here, "build"),
-	});
-}
 
 console.log(
 	`${kept} recipes (${recipePaths.length - kept} for other mods skipped), ${byOutput.size} items, ${scenes.size} Ponder scenes`,

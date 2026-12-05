@@ -1,39 +1,37 @@
 # copain-skills
 
-Minecraft skills, in two forms:
+The skills catalog of Copain, a child-facing chat app.
+Copain reads it from GitHub: a parent installs a skill from the Compétences page, or approves
+one Copain proposes during a chat.
 
-| Directory | Skills | For |
-|---|---|---|
-| `skills/` | `answer-minecraft` (vanilla Minecraft), `answer-create-mod` (the Create mod) | Coding agents, in the [Agent Skills](https://agentskills.io/specification) format, in English |
-| `copain/` | `minecraft`, `minecraft-create` | Copain, a child-facing chat app: French, installed by a parent as `.skill` files |
+## Catalog
 
-## Agent skills
+| Skill | What it teaches Copain |
+|---|---|
+| `minecraft` | Vanilla Minecraft |
+| `minecraft-create` | The Create mod: Ponder guide text and recipes of one Create release |
 
-```sh
-npx -y skills@latest add spare-cycles/copain-skills \
-  --skill answer-minecraft --skill answer-create-mod -g --yes --agent universal
-```
+Each skill is a folder in `catalog/` in the [Agent Skills](https://agentskills.io/specification)
+format: a `SKILL.md` with `name` and `description` front matter, and optional `references/`
+files. Skills are in French, written for Copain's model and its child reader.
 
-Always name the skills: the CLI installs every `SKILL.md` it finds, including the Copain sources
-under `copain/`.
-
-## Copain skills
+## Maintaining
 
 ```sh
-node copain/build.mjs   # Node 22+, zip on PATH; writes copain/dist/*.skill
-# Refused by GitHub's rate limit? GITHUB_TOKEN="$(gh auth token)" node copain/build.mjs
+node scripts/build.mjs   # Node 22+: regenerates catalog/minecraft-create/references/
+node scripts/check.mjs   # checks every skill against Copain's limits
 ```
 
-- `minecraft` is copied as is.
-- `minecraft-create` is `copain/minecraft-create/` plus the Ponder text and recipes of one Create
-  release (`TAG` in `build.mjs`), fetched from the Create repository and rendered to Markdown.
-  Only MIT-licensed Create files are used: Create's `LICENSE.md` reserves all rights on
-  `src/main/resources/assets/`, which holds its translations.
+`build.mjs` writes only the generated files (`ponder-*.md`, `recettes-*.md`, `index.md`,
+`LICENSE-create.txt`); `SKILL.md` and `references/versions.md` are hand-written. Rate-limited by
+GitHub? `GITHUB_TOKEN="$(gh auth token)" node scripts/build.mjs`.
 
-Install a `.skill` from Copain's parent area: Compétences › Ajouter une compétence. On iPhone,
-AirDrop the file or put it in the child's iCloud Drive first.
+Only MIT-licensed Create files are used (`src/generated/`): Create's `LICENSE.md` reserves all
+rights on `src/main/resources/assets/`, which holds its translations.
+
+CI runs `check.mjs`, then rebuilds and fails if `catalog/` differs from what is committed.
 
 ## License
 
-MIT for this repository. The generated Create data in `minecraft-create.skill` is MIT, copyright
-The Create Team; the package carries that notice in `LICENSE-create.txt`.
+MIT for this repository. The generated Create data is MIT, copyright The Create Team; the skill
+carries that notice in `LICENSE-create.txt`.

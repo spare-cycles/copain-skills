@@ -1,29 +1,29 @@
 # Agent instructions
 
-Minecraft skills: agent skills in `skills/<skill>/SKILL.md`, Copain packages in `copain/`. The
-repo is public.
+Skills catalog read by Copain from GitHub: one folder per skill in `catalog/<skill>/`. The repo
+is public.
 
 ## Commands
 
 | Task | Command |
 |------|---------|
-| Build the Copain packages | `node copain/build.mjs` (writes `copain/dist/*.skill`) |
-| Install the agent skills from this working tree | `npx -y skills@latest add . --skill answer-minecraft --skill answer-create-mod -g --yes --agent universal` |
+| Regenerate the Create reference files | `node scripts/build.mjs` (needs network; `GITHUB_TOKEN` avoids rate limits) |
+| Check every skill against Copain's limits | `node scripts/check.mjs` |
 
-Always pass `--skill` with each agent skill's name: the CLI installs every `SKILL.md` it finds,
-and `copain/*/SKILL.md` are Copain sources, not agent skills. `copain/minecraft-create/SKILL.md`
-is a template whose `{{…}}` placeholders `build.mjs` fills.
+Run both before committing; CI runs both and fails if `catalog/` differs from a fresh build.
 
 ## Conventions
 
-- Agent skills follow the Agent Skills spec: `name` matches its directory (1–64 lowercase
-  chars), `description` ≤1024 chars and third person, body under 500 lines, every
-  `references/…` path a `SKILL.md` mentions exists.
-- Copain packages are written for Copain's model: French, tutoiement, no links, no download or
-  purchase instructions. Copain's own system prompt always wins, and its reply checker blocks
-  links and non-French replies. Copain refuses a
-  package over 5 MB, with `name` over 64 or `description` over 1024 characters, and returns at
-  most 100 000 characters per file read: keep each generated reference well under that.
+- A skill is `catalog/<name>/SKILL.md` (front matter `name` equal to the folder, `description`)
+  plus optional files. Nothing in `catalog/` outside skills: Copain lists every folder there.
+- Skills are written for Copain's model: French, tutoiement, no links, no download or purchase
+  instructions. Copain's own system prompt always wins, and its reply checker blocks links and
+  non-French replies.
+- Copain refuses a skill over 2 million characters, with `name` over 64 or `description` over
+  1024 characters, and returns at most 100 000 characters per file read: keep each generated
+  reference under 40 000 (`CHUNK` in `build.mjs`).
+- `SKILL.md` and `references/versions.md` are hand-written; never edit the generated files by
+  hand (`ponder-*`, `recettes-*`, `index.md`, `LICENSE-create.txt`): change `build.mjs`.
 - Never bundle Create files from `src/main/resources/assets/` (All Rights Reserved); only
   `src/generated/` and other MIT files.
 - Dated facts (versions, support matrix) carry the date they were checked; update the date when
