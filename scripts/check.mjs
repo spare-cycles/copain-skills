@@ -154,7 +154,7 @@ if (mcp !== undefined) {
 			const url = text("url");
 			if (!/^https:\/\/[^/?#\s]+/.test(url)) fail("url must start with https://");
 			if (urls.has(url)) fail("url repeated");
-			urls.add(url);
+			if (url !== "") urls.add(url);
 			if (!/^https:\/\//.test(text("source"))) fail("source must start with https://");
 			if (!DATE.test(text("checked"))) fail("checked: the date the server was probed, YYYY-MM-DD");
 			const list = server?.tools;
