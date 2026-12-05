@@ -139,12 +139,12 @@ if (mcp !== undefined) {
 		const urls = new Set();
 		let tools = 0;
 		for (const [index, server] of servers.entries()) {
-			const fail = (message) => problems.push(`mcp/servers.json: ${server?.id ?? `#${index}`}: ${message}`);
 			const text = (key) => (typeof server?.[key] === "string" ? server[key].trim() : "");
+			const fail = (message) => problems.push(`mcp/servers.json: ${text("id") || `#${index}`}: ${message}`);
 			const id = text("id");
 			if (!NAME.test(id)) fail("id: lowercase letters, digits and hyphens");
 			if (ids.has(id)) fail("id repeated");
-			ids.add(id);
+			if (id !== "") ids.add(id);
 			const name = text("name");
 			if (name === "" || name.length > 40) fail(`name: ${name.length} characters, 1 to 40 expected`);
 			const description = text("description");
