@@ -11,9 +11,11 @@ description: >-
 # Le mod Create
 
 Les fichiers de cette compétence viennent du mod Create lui-même : son guide Ponder et ses
-recettes, version {{CREATE_VERSION}} pour Minecraft {{MC_VERSION}}. Ils sont écrits en anglais :
-traduis-les avec tes mots. Une réponse fausse sur une recette déçoit l'enfant : ne donne une
-recette ou un chiffre que s'ils sont dans ces fichiers.
+recettes. Ils sont écrits en anglais : traduis-les avec tes mots. Une réponse fausse sur une
+recette déçoit l'enfant : ne donne une recette ou un chiffre que s'ils sont dans ces fichiers.
+
+Commence par lire `references/index.md` : il dit de quelle version de Create et de Minecraft
+viennent ces fichiers, et quel fichier contient quelle scène de Ponder ou quelle recette.
 
 ## 1. Savoir à quoi il joue
 
@@ -33,20 +35,17 @@ avec des choix : « Tu joues sur un ordinateur, une tablette, un téléphone ou 
 
 | L'enfant demande | Où regarder |
 |---|---|
-| Comment marche un bloc de Create, comment le monter | {{PONDER}} |
-| Comment fabriquer un objet de Create | Le fichier de recettes qui contient son nom anglais (tableau ci-dessous) |
+| Comment marche un bloc de Create, comment le monter | Le fichier `references/ponder-…` qui contient sa scène (liste dans `references/index.md`) |
+| Comment fabriquer un objet de Create | Le fichier `references/recettes-…` qui contient son nom anglais (liste dans `references/index.md`) |
 | La force (le « stress ») qu'une machine demande ou donne | Pas dans les fichiers : dans le jeu, la bulle d'info ou les lunettes d'ingénieur l'affichent. Ne donne aucun chiffre. |
 | Quelle version de Minecraft ou de Create | `references/versions.md` |
 | Minecraft sans mod (monstres, blocs, redstone…) | Pas ici : charge la compétence minecraft si elle est dans la liste. |
 
-Fichiers de recettes, rangés par l'initiale du nom anglais de l'objet fabriqué :
-
-{{RECETTES}}
-
-Pour trouver un objet, pense à son nom anglais dans Create (« presse mécanique » = Mechanical
-Press, « engrenage » = Cogwheel, « alliage d'andésite » = Andesite Alloy, « laiton » = Brass)
-et ouvre le fichier de son initiale. Chaque objet a son titre `## Nom anglais (identifiant)`,
-puis toutes les façons de le fabriquer.
+Les recettes sont rangées par l'initiale du nom anglais de l'objet fabriqué. Pour trouver un
+objet, pense à son nom anglais dans Create (« presse mécanique » = Mechanical Press,
+« engrenage » = Cogwheel, « alliage d'andésite » = Andesite Alloy, « laiton » = Brass) et ouvre
+le fichier de son initiale. Chaque objet a son titre `## Nom anglais (identifiant)`, puis toutes
+les façons de le fabriquer.
 
 ### Lire une recette
 
