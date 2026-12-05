@@ -1,8 +1,8 @@
 # copain-skills
 
-The skills catalog of Copain, a child-facing chat app.
+The skills and MCP server catalog of Copain, a child-facing chat app.
 Copain reads it from GitHub: a parent installs a skill from the Compétences page, or approves
-one Copain proposes during a chat.
+one Copain proposes during a chat, and adds a proposed MCP server from the Serveurs MCP page.
 
 ## Catalog
 
@@ -16,11 +16,27 @@ Each skill is a folder in `catalog/` in the [Agent Skills](https://agentskills.i
 format: a `SKILL.md` with `name` and `description` front matter, and optional `references/`
 files. Skills are in French, written for Copain's model and its child reader.
 
+## MCP servers
+
+`mcp/servers.json` lists the MCP servers Copain proposes in « Serveurs MCP ». A parent's tap
+adds one with the tools in its `tools` list switched on; the parent can switch any tool off on
+the server's page. Only free servers that need no key or sign-in belong here.
+
+| Server | Tools switched on |
+|---|---|
+| Wikipédia | search, summary, sections, article |
+| Open-Meteo | place search, forecast, history, air quality |
+
+Each entry: `id` (lowercase, hyphens), `name` (1–40 characters, shown to the parent),
+`description` (French, 1–200 characters, shown to the parent), `url` (the Streamable HTTP
+endpoint, `https://`), `tools` (tool names the server lists), `source` (its code) and `checked`
+(the date the URL and tools were last probed).
+
 ## Maintaining
 
 ```sh
 node scripts/build.mjs   # Node 22+: regenerates catalog/minecraft-create/references/
-node scripts/check.mjs   # checks every skill against Copain's limits
+node scripts/check.mjs   # checks every skill and MCP server against Copain's limits
 ```
 
 `build.mjs` writes only the generated files (`ponder-*.md`, `recettes-*.md`, `index.md`,
