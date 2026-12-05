@@ -1,5 +1,6 @@
 // Checks every skill in catalog/ against what Copain accepts and reads, so a skill that Copain
-// would refuse, or read only in part, fails here first.
+// would refuse, or read only in part, fails here first; then checks the MCP servers in
+// mcp/servers.json against the rules Copain applies when it adds one.
 //
 // Usage: node scripts/check.mjs   (Node 22+)
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -109,6 +110,72 @@ for (const skill of skills) {
 
 if (skills.length === 0) {
 	problems.push("catalog/ holds no skill");
+}
+
+/** Copain keeps at most this many MCP servers and this many tools switched on in all. */
+const MAX_MCP_SERVERS = 10;
+const MAX_MCP_TOOLS = 50;
+/** Copain names a tool `mcp_<4-character code>_<tool>`; providers accept 64 of [A-Za-z0-9_-]. */
+const MCP_TOOL_PREFIX = "mcp_xxxx_";
+const MCP_TOOL_NAME = /^[A-Za-z0-9_-]+$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+const mcpPath = join(dirname(fileURLToPath(import.meta.url)), "..", "mcp", "servers.json");
+let mcp;
+try {
+	mcp = JSON.parse(readFileSync(mcpPath, "utf8"));
+} catch (error) {
+	problems.push(`mcp/servers.json: not readable JSON (${error.message})`);
+}
+if (mcp !== undefined) {
+	const servers = mcp?.servers;
+	if (!Array.isArray(servers) || servers.length === 0) {
+		problems.push("mcp/servers.json: `servers` must be a non-empty array");
+	} else {
+		if (servers.length > MAX_MCP_SERVERS) {
+			problems.push(`mcp/servers.json: ${servers.length} servers, Copain keeps ${MAX_MCP_SERVERS} at most`);
+		}
+		const ids = new Set();
+		const urls = new Set();
+		let tools = 0;
+		for (const [index, server] of servers.entries()) {
+			const text = (key) => (typeof server?.[key] === "string" ? server[key].trim() : "");
+			const fail = (message) => problems.push(`mcp/servers.json: ${text("id") || `#${index}`}: ${message}`);
+			const id = text("id");
+			if (!NAME.test(id)) fail("id: lowercase letters, digits and hyphens");
+			if (ids.has(id)) fail("id repeated");
+			if (id !== "") ids.add(id);
+			const name = text("name");
+			if (name === "" || name.length > 40) fail(`name: ${name.length} characters, 1 to 40 expected`);
+			const description = text("description");
+			if (description === "" || description.length > 200) {
+				fail(`description: ${description.length} characters, 1 to 200 expected`);
+			}
+			const url = text("url");
+			if (!/^https:\/\/[^/?#\s]+/.test(url)) fail("url must start with https://");
+			if (urls.has(url)) fail("url repeated");
+			if (url !== "") urls.add(url);
+			if (!/^https:\/\//.test(text("source"))) fail("source must start with https://");
+			if (!DATE.test(text("checked"))) fail("checked: the date the server was probed, YYYY-MM-DD");
+			const list = server?.tools;
+			if (!Array.isArray(list) || list.length === 0) {
+				fail("tools: the tools to switch on, a non-empty array");
+				continue;
+			}
+			if (new Set(list).size !== list.length) fail("tools repeated");
+			for (const tool of list) {
+				const full = `${MCP_TOOL_PREFIX}${tool}`;
+				if (typeof tool !== "string" || !MCP_TOOL_NAME.test(tool) || full.length > 64) {
+					fail(`tool ${JSON.stringify(tool)}: Copain cannot name it ${full} (64 of [A-Za-z0-9_-])`);
+				}
+			}
+			tools += list.length;
+		}
+		if (tools > MAX_MCP_TOOLS) {
+			problems.push(`mcp/servers.json: ${tools} tools in all, Copain switches on ${MAX_MCP_TOOLS} at most`);
+		}
+		console.log(`mcp/servers.json: ${servers.length} servers, ${tools} tools`);
+	}
 }
 if (problems.length > 0) {
 	console.error(problems.join("\n"));

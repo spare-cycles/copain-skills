@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Skills fit what Copain accepts
+      - name: Skills and MCP servers fit what Copain accepts
         run: node scripts/check.mjs
       - name: Generated files match a fresh build
         env:

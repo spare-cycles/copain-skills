@@ -1,0 +1,32 @@
+{
+	"servers": [
+		{
+			"id": "wikipedia",
+			"name": "Wikipédia",
+			"description": "Cherche et lit les articles de Wikipédia, dans toutes les langues. Gratuit, sans compte ; serveur open source hébergé par son auteur.",
+			"url": "https://wikipedia.caseyjhand.com/mcp",
+			"tools": [
+				"wikipedia_search_articles",
+				"wikipedia_get_summary",
+				"wikipedia_get_sections",
+				"wikipedia_get_article"
+			],
+			"source": "https://github.com/cyanheads/wikipedia-mcp-server",
+			"checked": "2026-12-05"
+		},
+		{
+			"id": "open-meteo",
+			"name": "Open-Meteo",
+			"description": "Météo du moment, prévisions, historique et qualité de l’air partout dans le monde. Gratuit, sans compte ; serveur open source hébergé par son auteur.",
+			"url": "https://open-meteo.caseyjhand.com/mcp",
+			"tools": [
+				"openmeteo_search_locations",
+				"openmeteo_get_forecast",
+				"openmeteo_get_historical",
+				"openmeteo_get_air_quality"
+			],
+			"source": "https://github.com/cyanheads/open-meteo-mcp-server",
+			"checked": "2026-12-05"
+		}
+	]
+}
