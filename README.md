@@ -10,6 +10,7 @@ one Copain proposes during a chat.
 |---|---|
 | `minecraft` | Vanilla Minecraft |
 | `minecraft-create` | The Create mod: Ponder guide text and recipes of one Create release |
+| `ce2` | Homework help for a CE2 pupil (8-9): maths and French per the 2025 programmes, with exercises and dictées |
 
 Each skill is a folder in `catalog/` in the [Agent Skills](https://agentskills.io/specification)
 format: a `SKILL.md` with `name` and `description` front matter, and optional `references/`
