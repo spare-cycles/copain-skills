@@ -47,7 +47,7 @@ GitHub? `GITHUB_TOKEN="$(gh auth token)" node scripts/build.mjs`.
 Only MIT-licensed Create files are used (`src/generated/`): Create's `LICENSE.md` reserves all
 rights on `src/main/resources/assets/`, which holds its translations.
 
-CI runs `check.mjs`, then rebuilds and fails if `catalog/` differs from what is committed.
+CI runs on Woodpecker (`.woodpecker/check.yaml`): `check.mjs`, then a rebuild that fails if `catalog/` differs from what is committed.
 
 ## License
 

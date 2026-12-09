@@ -1,0 +1,26 @@
+# The gate on every pull request and on each push to main: the skills and MCP servers fit what Copain accepts, and
+# `catalog/` matches a fresh build. Replaces .github/workflows/check.yml.
+# scripts/build.mjs makes one unauthenticated call to GitHub's API (60 an hour per IP); the old job passed
+# GITHUB_TOKEN, which a Woodpecker pipeline does not have. No secret is given instead: a token readable by pull
+# request pipelines is a worse trade. If the build is refused (403), add a no-scope token as a repo secret.
+when:
+  - event: pull_request
+  - event: push
+    branch: main
+  - event: manual
+
+variables:
+  - &node_image "node:22-bookworm"
+
+steps:
+  - name: skills and MCP servers fit what Copain accepts
+    image: *node_image
+    commands:
+      - node scripts/check.mjs
+
+  - name: generated files match a fresh build
+    image: *node_image
+    commands:
+      - node scripts/build.mjs
+      - git diff --exit-code -- catalog
+      - test -z "$(git status --porcelain -- catalog)"
